@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procesos Contratación CRM – Salesforce</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Salesforce Sans',system-ui,-apple-system,sans-serif;font-size:13px;color:#181818;background:#f3f2f2;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* ── TOP NAV ── */
+.global-nav{height:48px;background:#fff;border-bottom:1px solid #dddbda;display:flex;align-items:center;padding:0 12px;gap:8px;z-index:200;flex-shrink:0}
+.app-launcher-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.app-launcher-btn:hover{background:#f3f2f2}
+.app-name{font-size:14px;font-weight:700;color:#181818;white-space:nowrap;padding:0 8px}
+.nav-items{display:flex;align-items:center;gap:0;flex:1;overflow:hidden}
+.nav-item{padding:0 12px;height:48px;display:flex;align-items:center;font-size:13px;color:#444;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:border-color .15s}
+.nav-item:hover{color:#0176d3;border-bottom-color:#0176d3}
+.nav-item.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:600}
+.global-search{flex:0 0 300px;position:relative}
+.global-search input{width:100%;height:32px;border:1px solid #dddbda;border-radius:16px;padding:0 16px 0 36px;font-size:13px;background:#f3f2f2;outline:none;transition:all .15s}
+.global-search input:focus{background:#fff;border-color:#0176d3;box-shadow:0 0 0 1px #0176d3}
+.global-search .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#706e6b}
+.nav-actions{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav-icon-btn{width:32px;height:32px;border:none;background:none;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#706e6b}
+.nav-icon-btn:hover{background:#f3f2f2;color:#0176d3}
+.avatar{width:28px;height:28px;border-radius:50%;background:#0176d3;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer}
+/* ── TAB BAR ── */
+.console-tabs{height:36px;background:#f3f2f2;border-bottom:1px solid #dddbda;display:flex;align-items:flex-end;padding:0 0 0 8px;z-index:190;flex-shrink:0;overflow:hidden}
+.tab{height:32px;background:#e5e4e2;border:1px solid #c9c7c5;border-bottom:none;border-radius:4px 4px 0 0;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:12px;color:#444;cursor:pointer;white-space:nowrap;margin-right:2px;transition:background .15s}
+.tab.active{background:#fff;color:#0176d3;font-weight:600;border-color:#dddbda}
+.tab:hover:not(.active){background:#dddbd9}
+.tab .tab-close{color:#706e6b;font-size:14px;line-height:1;margin-left:4px}
+.tab .tab-close:hover{color:#181818}
+.tab-add{height:28px;width:28px;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#706e6b;border-radius:4px;margin-left:4px}
+.tab-add:hover{background:#dddbda}
+/* ── RECORD HEADER ── */
+.record-header{background:#fff;border-bottom:1px solid #dddbda;padding:12px 16px 0;flex-shrink:0}
+.record-type-label{font-size:11px;color:#706e6b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.record-title-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.record-icon{width:36px;height:36px;background:#f26b28;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.record-title{font-size:18px;font-weight:700;color:#181818}
+.record-subtitle{font-size:12px;color:#706e6b}
+.record-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.btn{padding:0 16px;height:32px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:all .15s}
+.btn-neutral{background:#fff;border-color:#dddbda;color:#181818}
+.btn-neutral:hover{background:#f3f2f2}
+.btn-brand{background:#0176d3;border-color:#0176d3;color:#fff}
+.btn-brand:hover{background:#0166b8}
+.btn-destructive{background:#ff5e35;border-color:#ff5e35;color:#fff}
+.btn-destructive:hover{background:#e54e27}
+.btn-outline-brand{background:#fff;border-color:#0176d3;color:#0176d3}
+.btn-outline-brand:hover{background:#e8f4fd}
+/* ── STATUS BAR ── */
+.status-bar{background:#fff;border-bottom:1px solid #dddbda;padding:6px 16px;display:flex;align-items:center;gap:24px;flex-shrink:0}
+.status-field{display:flex;flex-direction:column;gap:2px}
+.status-label{font-size:11px;color:#706e6b}
+.status-value{font-size:13px;color:#181818;font-weight:500}
+.status-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-draft{background:#f3f2f2;color:#706e6b;border:1px solid #c9c7c5}
+.badge-active{background:#ecf9ec;color:#2e844a;border:1px solid #91c590}
+.badge-pending{background:#fff8ed;color:#a07000;border:1px solid #f5ca50}
+/* ── STAGE PATH ── */
+.stage-path{background:#fff;border-bottom:1px solid #dddbda;padding:8px 16px;flex-shrink:0}
+.path-steps{display:flex;align-items:stretch;gap:0;height:36px}
+.path-step{flex:1;display:flex;align-items:center;position:relative;cursor:pointer}
+.path-step-inner{flex:1;height:36px;display:flex;align-items:center;padding:0 8px 0 20px;font-size:12px;font-weight:500;position:relative;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);background:#f3f2f2;color:#706e6b;transition:background .15s}
+.path-step:first-child .path-step-inner{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.path-step-inner.completed{background:#2e844a;color:#fff}
+.path-step-inner.active{background:#0176d3;color:#fff}
+.path-step-inner.pending{background:#f3f2f2;color:#706e6b}
+.path-step-num{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-right:6px;flex-shrink:0}
+.path-step-inner.pending .path-step-num{background:#c9c7c5;color:#fff}
+.path-actions{display:flex;align-items:center;gap:8px;margin-top:6px}
+/* ── MAIN CONTENT ── */
+.main-content{display:flex;flex:1;overflow:hidden}
+.left-panel{flex:0 0 70%;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid #dddbda}
+.right-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+/* ── TABS (Related/Details) ── */
+.panel-tabs{display:flex;border-bottom:2px solid #dddbda;background:#fff;padding:0 16px;flex-shrink:0}
+.panel-tab{padding:10px 16px;font-size:13px;color:#706e6b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.panel-tab.active{color:#0176d3;border-bottom-color:#0176d3;font-weight:600}
+.panel-tab:hover:not(.active){color:#181818}
+/* ── FLOW AREA ── */
+.flow-container{flex:1;overflow-y:auto;background:#f3f2f2;padding:16px}
+/* ── FLOW STEP INDICATOR ── */
+.flow-steps{display:flex;align-items:center;background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.flow-step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.flow-step-item:not(:last-child)::after{content:'';position:absolute;top:16px;left:calc(50% + 16px);right:calc(-50% + 16px);height:2px;background:#dddbda}
+.flow-step-item.completed:not(:last-child)::after{background:#2e844a}
+.flow-step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;z-index:1;border:2px solid}
+.flow-step-circle.completed{background:#2e844a;border-color:#2e844a;color:#fff}
+.flow-step-circle.active{background:#0176d3;border-color:#0176d3;color:#fff}
+.flow-step-circle.pending{background:#fff;border-color:#c9c7c5;color:#706e6b}
+.flow-step-label{font-size:10px;text-align:center;color:#706e6b;max-width:80px;line-height:1.3}
+.flow-step-item.completed .flow-step-label{color:#2e844a;font-weight:600}
+.flow-step-item.active .flow-step-label{color:#0176d3;font-weight:700}
+/* ── FLOW CARD ── */
+.flow-card{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px;overflow:hidden}
+.flow-card-header{padding:12px 16px;border-bottom:1px solid #f3f2f2;display:flex;align-items:center;gap:10px}
+.flow-card-title{font-size:14px;font-weight:700;color:#181818}
+.flow-card-badge{font-size:11px;padding:2px 8px;border-radius:10px}
+.flow-card-body{padding:16px}
+/* ── LIGHTNING FORM FIELDS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full-width{grid-column:1/-1}
+.form-label{font-size:12px;color:#706e6b;font-weight:600}
+.form-control{height:32px;border:1px solid #dddbda;border-radius:4px;padding:0 12px;font-size:13px;color:#181818;background:#fff;outline:none;font-family:inherit;transition:border-color .15s}
+.form-control:focus{border-color:#0176d3;box-shadow:0 0 0 1px #0176d3}
+.form-control[readonly]{background:#f3f2f2;color:#706e6b}
+select.form-control{cursor:pointer}
+.field-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f3f2f2}
+.field-row:last-child{border-bottom:none}
+.field-label{font-size:12px;color:#706e6b;width:160px;flex-shrink:0}
+.field-value{font-size:13px;color:#181818;flex:1}
+.field-edit{color:#706e6b;cursor:pointer;opacity:0;transition:opacity .15s;background:none;border:none;padding:2px 4px}
+.field-row:hover .field-edit{opacity:1}
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{background:#f3f2f2;padding:8px 12px;text-align:left;font-size:11px;font-weight:700;color:#706e6b;text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid #dddbda}
+.data-table td{padding:8px 12px;border-bottom:1px solid #f3f2f2;vertical-align:middle}
+.data-table tr:hover td{background:#f8f8f7}
+.checkbox-cell{width:40px;text-align:center}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#0176d3}
+/* ── RIGHT PANEL ── */
+.right-panel-tabs{display:flex;border-bottom:2px solid #dddbda;padding:0 16px;flex-shrink:0}
+.activity-panel{flex:1;overflow-y:auto;padding:12px}
+.chatter-input{border:1px solid #dddbda;border-radius:4px;padding:8px 12px;font-size:13px;width:100%;font-family:inherit;resize:vertical;min-height:60px;outline:none}
+.chatter-input:focus{border-color:#0176d3;box-shadow:0 0 0 1px #0176d3}
+.activity-item{padding:10px 0;border-bottom:1px solid #f3f2f2}
+.activity-item:last-child{border-bottom:none}
+.activity-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.activity-avatar{width:24px;height:24px;border-radius:50%;background:#0176d3;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.activity-name{font-size:12px;font-weight:600;color:#181818}
+.activity-time{font-size:11px;color:#706e6b;margin-left:auto}
+.activity-text{font-size:12px;color:#444;line-height:1.5;padding-left:32px}
+/* ── SUPPLY POINT CARDS in right panel ── */
+.sp-card{border:1px solid #dddbda;border-radius:6px;padding:10px;margin-bottom:8px;background:#fff}
+.sp-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sp-cups{font-size:11px;font-weight:700;color:#181818;font-family:monospace}
+.sp-type{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.sp-type.luz{background:#fff3e0;color:#e65100}
+.sp-type.gas{background:#e8f5e9;color:#2e7d32}
+.sp-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sp-field-label{font-size:10px;color:#706e6b}
+.sp-field-value{font-size:11px;color:#181818;font-weight:500}
+/* ── UTILITY BAR ── */
+.utility-bar{height:36px;background:#fff;border-top:1px solid #dddbda;display:flex;align-items:center;padding:0 12px;gap:0;flex-shrink:0;z-index:200}
+.utility-item{height:36px;padding:0 14px;display:flex;align-items:center;gap:6px;font-size:12px;color:#444;cursor:pointer;border-right:1px solid #dddbda;transition:background .15s}
+.utility-item:hover{background:#f3f2f2}
+.utility-item.active{background:#f3f2f2;color:#0176d3;font-weight:600}
+/* ── COMPLETED STEP VIEW ── */
+.completed-step{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px;margin-bottom:12px}
+.completed-step-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #f3f2f2}
+.step-check-icon{width:24px;height:24px;background:#2e844a;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-title{font-size:14px;font-weight:700;color:#181818}
+.step-subtitle{font-size:12px;color:#706e6b}
+/* ── PENDING STEP VIEW ── */
+.pending-step{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px;margin-bottom:12px;opacity:.7}
+.pending-step-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.step-pending-icon{width:24px;height:24px;background:#c9c7c5;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* ── SECTION HEADER ── */
+.section-header{font-size:13px;font-weight:700;color:#181818;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #f3f2f2;display:flex;align-items:center;gap:8px}
+/* ── POTENCIA TABLE ── */
+.potencia-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.potencia-cell{display:flex;flex-direction:column;gap:4px}
+.potencia-label{font-size:10px;color:#706e6b;font-weight:600}
+/* ── SWITCHING TABLE ── */
+.switching-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #dddbda;border-radius:6px;margin-bottom:8px;background:#fff}
+.switching-status{padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600}
+.status-pending{background:#fff8ed;color:#a07000;border:1px solid #f5ca50}
+.status-active{background:#ecf9ec;color:#2e844a;border:1px solid #91c590}
+.status-cancelled{background:#fef0f0;color:#ba0517;border:1px solid #f5a3a3}
+.status-closed{background:#f3f2f2;color:#706e6b;border:1px solid #c9c7c5}
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f3f2f2}
+::-webkit-scrollbar-thumb{background:#c9c7c5;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#9e9a97}
+/* ── HIDDEN / VISIBLE ── */
+.step-content{display:none}
+.step-content.active{display:block}
+/* ── ORANGE HIGHLIGHT LINK ── */
+.link-orange{color:#ff5e35;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+.link-orange:hover{text-decoration:underline}
+.link-blue{color:#0176d3;font-size:12px;cursor:pointer;text-decoration:none}
+.link-blue:hover{text-decoration:underline}
+/* ── DIVIDER ── */
+.section-divider{height:1px;background:#f3f2f2;margin:12px 0}
+/* ── TOOLTIP ── */
+.tooltip{position:relative}
+.tooltip-text{display:none;position:absolute;background:#3e3e3c;color:#fff;font-size:11px;padding:4px 8px;border-radius:4px;white-space:nowrap;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:9999}
+.tooltip:hover .tooltip-text{display:block}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ TOP NAV ═══ -->
+<nav class="global-nav">
+  <button class="app-launcher-btn" title="App Launcher">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="#706e6b"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="7.5" y="2" width="5" height="5" rx="1"/><rect x="13" y="2" width="5" height="5" rx="1"/><rect x="2" y="7.5" width="5" height="5" rx="1"/><rect x="7.5" y="7.5" width="5" height="5" rx="1"/><rect x="13" y="7.5" width="5" height="5" rx="1"/><rect x="2" y="13" width="5" height="5" rx="1"/><rect x="7.5" y="13" width="5" height="5" rx="1"/><rect x="13" y="13" width="5" height="5" rx="1"/></svg>
+  </button>
+  <span class="app-name">Sales</span>
+  <nav class="nav-items">
+    <span class="nav-item">Inicio</span>
+    <span class="nav-item">Leads</span>
+    <span class="nav-item">Cuentas</span>
+    <span class="nav-item">Contactos</span>
+    <span class="nav-item active">Oportunidades</span>
+    <span class="nav-item">Calendario</span>
+    <span class="nav-item">Previsiones</span>
+    <span class="nav-item">Informes</span>
+    <span class="nav-item">Presupuestos</span>
+    <span class="nav-item">Garantías</span>
+    <span class="nav-item">Cláusulas</span>
+  </nav>
+  <div class="global-search">
+    <span class="search-icon">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M19.7 18.3l-5.4-5.4A8 8 0 1014.3 14l5.4 5.4a1 1 0 001.4-1.4zM8 14A6 6 0 118 2a6 6 0 010 12z"/></svg>
+    </span>
+    <input type="text" placeholder="Buscar en Salesforce...">
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn tooltip" title="Favoritos">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.4 7.3H20l-6.2 4.5 2.4 7.2L10 15.5l-6.2 4.5 2.4-7.2L0 8.3h7.6z"/></svg>
+    </button>
+    <button class="nav-icon-btn" title="Nuevo">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M11 9V3H9v6H3v2h6v6h2v-6h6V9z"/></svg>
+    </button>
+    <button class="nav-icon-btn" title="Notificaciones">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M10 0C8.3 0 7 1.3 7 3c0 .3 0 .6.1.9C4.3 4.9 2.5 7.2 2.5 10v4.5L1 16h18l-1.5-1.5V10c0-2.8-1.8-5.1-4.6-6.1.1-.3.1-.6.1-.9C13 1.3 11.7 0 10 0zm0 20c1.1 0 2-.9 2-2H8c0 1.1.9 2 2 2z"/></svg>
+    </button>
+    <button class="nav-icon-btn" title="Ayuda">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 17H9v-2h2v2zm0-4H9c0-3.3 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2H6c0-2.2 1.8-4 4-4s4 1.8 4 4c0 2.5-3 2.8-3 5z"/></svg>
+    </button>
+    <button class="nav-icon-btn" title="Configuración">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M17.4 10c0-.4 0-.7-.1-1.1l2.3-1.8-2.2-3.8-2.7 1.1c-.6-.4-1.2-.8-1.9-1L12.3 0H7.7L7.2 3.4c-.7.2-1.3.6-1.9 1L2.6 3.3.4 7.1l2.3 1.8C2.7 9.3 2.6 9.7 2.6 10s0 .7.1 1.1L.4 12.9l2.2 3.8 2.7-1.1c.6.4 1.2.8 1.9 1L7.7 20h4.6l.5-3.4c.7-.2 1.3-.6 1.9-1l2.7 1.1 2.2-3.8-2.3-1.8c.1-.4.1-.7.1-1.1zM10 13.5c-1.9 0-3.5-1.6-3.5-3.5S8.1 6.5 10 6.5s3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/></svg>
+    </button>
+    <div class="avatar">MR</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════ TAB BAR ═══ -->
+<div class="console-tabs">
+  <div class="tab">
+    <svg width="12" height="12" viewBox="0 0 20 20" fill="#706e6b"><path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-5H7l3-6 3 6h-2v5z"/></svg>
+    Inicio
+    <span class="tab-close">×</span>
+  </div>
+  <div class="tab active">
+    <svg width="12" height="12" viewBox="0 0 20 20" fill="#0176d3"><path d="M3 4h14v2H3zm0 5h14v2H3zm0 5h8v2H3z"/></svg>
+    * 00000217 | Proceso Contratación
+    <span class="tab-close">×</span>
+  </div>
+  <div class="tab">
+    <svg width="12" height="12" viewBox="0 0 20 20" fill="#706e6b"><path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-5H7l3-6 3 6h-2v5z"/></svg>
+    ES0021123456789012AB
+    <span class="tab-close">×</span>
+  </div>
+  <button class="tab-add">+</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════ RECORD HEADER ═══ -->
+<div class="record-header">
+  <div class="record-type-label">Proceso de Contratación</div>
+  <div class="record-title-row">
+    <div class="record-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="white"><path d="M3 4h14v2H3zm0 5h14v2H3zm0 5h8v2H3z"/></svg>
+    </div>
+    <div>
+      <div class="record-title">00000217 – Alta Nueva Endesa S.A.</div>
+      <div class="record-subtitle">Caso de Contratación · Creado el 08/05/2026 por María Rodríguez</div>
+    </div>
+    <div class="record-actions">
+      <button class="btn btn-neutral">
+        <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.4 7.3H20l-6.2 4.5 2.4 7.2L10 15.5l-6.2 4.5 2.4-7.2L0 8.3h7.6z"/></svg>
+        Seguir
+      </button>
+      <button class="btn btn-neutral">Nuevo Contacto</button>
+      <button class="btn btn-neutral">Nueva Oportunidad</button>
+      <button class="btn btn-brand">Nuevo Lead</button>
+      <button class="btn btn-neutral">▾</button>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar" style="padding:6px 0 10px;border-bottom:none;border-top:1px solid #f3f2f2">
+    <div class="status-field">
+      <span class="status-label">Cuenta</span>
+      <span class="status-value link-blue">Endesa S.A.</span>
+    </div>
+    <div class="status-field">
+      <span class="status-label">Estado</span>
+      <span class="status-badge badge-pending">En Proceso</span>
+    </div>
+    <div class="status-field">
+      <span class="status-label">Tipo de Contrato</span>
+      <span class="status-value">Alta Nueva</span>
+    </div>
+    <div class="status-field">
+      <span class="status-label">Fecha Inicio Suministro</span>
+      <span class="status-value">01/06/2026</span>
+    </div>
+    <div class="status-field">
+      <span class="status-label">Fecha Fin Contrato</span>
+      <span class="status-value">31/05/2027</span>
+    </div>
+    <div class="status-field">
+      <span class="status-label">Puntos de Suministro</span>
+      <span class="status-value">3</span>
+    </div>
+    <div class="status-field">
+      <span class="status-label">Agente Asignado</span>
+      <span class="status-value link-blue">Carlos Méndez</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ STAGE PATH ═══ -->
+<div class="stage-path">
+  <div class="path-steps" id="stagePath">
+    <div class="path-step" onclick="selectStage(0)">
+      <div class="path-step-inner completed" id="ps0">
+        <div class="path-step-num">✓</div>Datos Contrato
+      </div>
+    </div>
+    <div class="path-step" onclick="selectStage(1)">
+      <div class="path-step-inner completed" id="ps1">
+        <div class="path-step-num">✓</div>Pts. Suministro
+      </div>
+    </div>
+    <div class="path-step" onclick="selectStage(2)">
+      <div class="path-step-inner completed" id="ps2">
+        <div class="path-step-num">✓</div>Tipificación
+      </div>
+    </div>
+    <div class="path-step" onclick="selectStage(3)">
+      <div class="path-step-inner active" id="ps3">
+        <div class="path-step-num">4</div>Inf. Adicional
+      </div>
+    </div>
+    <div class="path-step" onclick="selectStage(4)">
+      <div class="path-step-inner pending" id="ps4">
+        <div class="path-step-num">5</div>Comunicación Dist.
+      </div>
+    </div>
+    <div class="path-step" onclick="selectStage(5)">
+      <div class="path-step-inner pending" id="ps5">
+        <div class="path-step-num">6</div>Orders / Opor.
+      </div>
+    </div>
+  </div>
+  <div class="path-actions">
+    <button class="btn btn-destructive" style="height:26px;font-size:12px" onclick="markComplete()">Marcar estado como Completo</button>
+    <span style="font-size:11px;color:#706e6b">Paso activo: <strong>Información Adicional</strong></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ MAIN CONTENT ═══ -->
+<div class="main-content">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+    <div class="panel-tabs">
+      <span class="panel-tab active" onclick="switchPanelTab(this,'flowTab')">Flujo de Contratación</span>
+      <span class="panel-tab" onclick="switchPanelTab(this,'detailsTab')">Detalles</span>
+      <span class="panel-tab" onclick="switchPanelTab(this,'relatedTab')">Relacionados</span>
+    </div>
+
+    <!-- FLOW TAB -->
+    <div id="flowTab" class="flow-container">
+
+      <!-- ── FLOW STEP INDICATOR ── -->
+      <div class="flow-steps">
+        <div class="flow-step-item completed" id="fi0" onclick="goToFlowStep(0)" style="cursor:pointer">
+          <div class="flow-step-circle completed">✓</div>
+          <div class="flow-step-label">Datos del Contrato</div>
+        </div>
+        <div class="flow-step-item completed" id="fi1" onclick="goToFlowStep(1)" style="cursor:pointer">
+          <div class="flow-step-circle completed">✓</div>
+          <div class="flow-step-label">Selección CUPS</div>
+        </div>
+        <div class="flow-step-item completed" id="fi2" onclick="goToFlowStep(2)" style="cursor:pointer">
+          <div class="flow-step-circle completed">✓</div>
+          <div class="flow-step-label">Tipificación</div>
+        </div>
+        <div class="flow-step-item active" id="fi3" onclick="goToFlowStep(3)" style="cursor:pointer">
+          <div class="flow-step-circle active">4</div>
+          <div class="flow-step-label">Información Adicional</div>
+        </div>
+        <div class="flow-step-item" id="fi4" onclick="goToFlowStep(4)" style="cursor:pointer">
+          <div class="flow-step-circle pending">5</div>
+          <div class="flow-step-label">Comunicación Dist.</div>
+        </div>
+        <div class="flow-step-item" id="fi5" onclick="goToFlowStep(5)" style="cursor:pointer">
+          <div class="flow-step-circle pending">6</div>
+          <div class="flow-step-label">Orders / Opor.</div>
+        </div>
+      </div>
+
+      <!-- ══════════ STEP 1 ══════════ -->
+      <div id="flowStep0" class="step-content">
+        <div class="completed-step">
+          <div class="completed-step-header">
+            <div class="step-check-icon"><svg width="14" height="14" viewBox="0 0 20 20" fill="white"><path d="M8 16L2 10l1.4-1.4L8 13.2 16.6 4.6 18 6z"/></svg></div>
+            <div><div class="step-title">Datos del Contrato</div><div class="step-subtitle">Completado el 08/05/2026</div></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Tipo de Contrato</label>
+              <input class="form-control" readonly value="Alta Nueva">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Comercializador</label>
+              <input class="form-control" readonly value="Endesa Energía S.A.U.">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha Inicio Suministro</label>
+              <input class="form-control" readonly value="01/06/2026">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha Fin Contrato</label>
+              <input class="form-control" readonly value="31/05/2027">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Duración (meses)</label>
+              <input class="form-control" readonly value="12">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipo de Producto</label>
+              <input class="form-control" readonly value="Tarifa Indexada">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ STEP 2 ══════════ -->
+      <div id="flowStep1" class="step-content">
+        <div class="completed-step">
+          <div class="completed-step-header">
+            <div class="step-check-icon"><svg width="14" height="14" viewBox="0 0 20 20" fill="white"><path d="M8 16L2 10l1.4-1.4L8 13.2 16.6 4.6 18 6z"/></svg></div>
+            <div><div class="step-title">Selección de Puntos de Suministro</div><div class="step-subtitle">3 puntos seleccionados · Completado el 08/05/2026</div></div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="checkbox-cell"><input type="checkbox" checked disabled></th>
+                  <th>CUPS</th>
+                  <th>Dirección</th>
+                  <th>Tipo</th>
+                  <th>Distribuidora</th>
+                  <th>Estado Actual</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="checkbox-cell"><input type="checkbox" checked disabled></td>
+                  <td><span style="font-family:monospace;font-size:11px;font-weight:700">ES0021000123456789AB</span></td>
+                  <td>C/ Gran Vía 45, 2ºA, 28013 Madrid</td>
+                  <td><span class="sp-type luz">Luz</span></td>
+                  <td>UFD Distribución</td>
+                  <td><span class="status-badge badge-active">Activo</span></td>
+                </tr>
+                <tr>
+                  <td class="checkbox-cell"><input type="checkbox" checked disabled></td>
+                  <td><span style="font-family:monospace;font-size:11px;font-weight:700">ES0021000987654321CD</span></td>
+                  <td>C/ Gran Vía 45, Local, 28013 Madrid</td>
+                  <td><span class="sp-type luz">Luz</span></td>
+                  <td>UFD Distribución</td>
+                  <td><span class="status-badge badge-active">Activo</span></td>
+                </tr>
+                <tr>
+                  <td class="checkbox-cell"><input type="checkbox" checked disabled></td>
+                  <td><span style="font-family:monospace;font-size:11px;font-weight:700">ES0631000111222333EF</span></td>
+                  <td>C/ Gran Vía 45, 2ºA, 28013 Madrid</td>
+                  <td><span class="sp-type gas">Gas</span></td>
+                  <td>Nedgia</td>
+                  <td><span class="status-badge badge-active">Activo</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ STEP 3 ══════════ -->
+      <div id="flowStep2" class="step-content">
+        <div class="completed-step">
+          <div class="completed-step-header">
+            <div class="step-check-icon"><svg width="14" height="14" viewBox="0 0 20 20" fill="white"><path d="M8 16L2 10l1.4-1.4L8 13.2 16.6 4.6 18 6z"/></svg></div>
+            <div><div class="step-title">Tipificación del Caso</div><div class="step-subtitle">Completado el 08/05/2026</div></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Motivo del Caso</label>
+              <input class="form-control" readonly value="Contratación nueva">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subtipo</label>
+              <input class="form-control" readonly value="Cliente nuevo – empresa">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Canal de Entrada</label>
+              <input class="form-control" readonly value="Agente comercial presencial">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Agente Asignado</label>
+              <input class="form-control" readonly value="Carlos Méndez">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prioridad</label>
+              <input class="form-control" readonly value="Normal">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Equipo de Trabajo</label>
+              <input class="form-control" readonly value="Comercial Madrid">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ STEP 4 (ACTIVE) ══════════ -->
+      <div id="flowStep3" class="step-content active">
+        <div class="flow-card">
+          <div class="flow-card-header">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="#0176d3"><path d="M3 4h14v2H3zm0 5h14v2H3zm0 5h8v2H3z"/></svg>
+            <span class="flow-card-title">Información Adicional</span>
+            <span class="flow-card-badge badge-pending" style="margin-left:auto">En progreso</span>
+          </div>
+          <div class="flow-card-body">
+
+            <!-- DATOS GENERALES -->
+            <div class="section-header">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="#0176d3"><path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9c0-3.3 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2H6c0-2.2 1.8-4 4-4s4 1.8 4 4c0 2.5-3 2.8-3 5z"/></svg>
+              Datos Generales
+            </div>
+            <div class="form-grid" style="margin-bottom:16px">
+              <div class="form-group">
+                <label class="form-label">CNAE *</label>
+                <select class="form-control">
+                  <option value="">-- Seleccionar --</option>
+                  <option selected>6810 – Compraventa de bienes inmobiliarios</option>
+                  <option>4711 – Comercio al por menor</option>
+                  <option>5610 – Restaurantes y puestos de comidas</option>
+                  <option>8690 – Otras actividades sanitarias</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Modo de Facturación *</label>
+                <select class="form-control">
+                  <option value="">-- Seleccionar --</option>
+                  <option selected>Factura electrónica</option>
+                  <option>Factura en papel</option>
+                  <option>Factura en papel + electrónica</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Periodicidad de Facturación</label>
+                <select class="form-control">
+                  <option>Mensual</option>
+                  <option selected>Bimestral</option>
+                  <option>Trimestral</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Descuento Comercial (%)</label>
+                <input class="form-control" type="number" value="5" min="0" max="100">
+              </div>
+            </div>
+
+            <!-- DATOS BANCARIOS -->
+            <div class="section-header">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="#0176d3"><path d="M2 7h16v2H2zm1 4h14v6H3zm6 2H7v2h2zm4 0h-2v2h2zM1 3h18v3H1z"/></svg>
+              Datos Bancarios
+            </div>
+            <div class="form-grid" style="margin-bottom:16px">
+              <div class="form-group">
+                <label class="form-label">IBAN *</label>
+                <input class="form-control" type="text" placeholder="ES00 0000 0000 0000 0000 0000" value="ES76 2100 0418 4502 0005 1332">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Titular de la Cuenta *</label>
+                <input class="form-control" type="text" value="Inversiones Gran Vía S.L.">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Entidad Bancaria</label>
+                <input class="form-control" type="text" value="CaixaBank">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Referencia de Mandato SEPA</label>
+                <input class="form-control" type="text" placeholder="Autogenerada al guardar" value="">
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <!-- PUNTO DE SUMINISTRO 1 -->
+            <div class="section-header" style="color:#e65100">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="#e65100"><path d="M10 0C6.7 0 4 2.7 4 6c0 4.5 6 14 6 14s6-9.5 6-14c0-3.3-2.7-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg>
+              PS 1 – ES0021000123456789AB &nbsp;<span class="sp-type luz">Luz</span>
+              <span style="font-size:11px;color:#706e6b;font-weight:400;margin-left:8px">C/ Gran Vía 45, 2ºA, 28013 Madrid</span>
+            </div>
+            <div class="form-grid-3" style="margin-bottom:12px">
+              <div class="form-group">
+                <label class="form-label">Tarifa de Acceso *</label>
+                <select class="form-control">
+                  <option>3.0TD</option>
+                  <option selected>6.1TD</option>
+                  <option>2.0TD</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Uso del Punto</label>
+                <select class="form-control">
+                  <option selected>Comercial</option>
+                  <option>Industrial</option>
+                  <option>Residencial</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Referencia Catastral</label>
+                <input class="form-control" type="text" value="0872101VK4807A0001OU">
+              </div>
+            </div>
+            <div style="margin-bottom:16px">
+              <div style="font-size:12px;color:#706e6b;font-weight:600;margin-bottom:6px">Potencias Contratadas (kW)</div>
+              <div class="potencia-grid">
+                <div class="potencia-cell"><label class="potencia-label">P1</label><input class="form-control" value="15,4" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P2</label><input class="form-control" value="15,4" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P3</label><input class="form-control" value="15,4" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P4</label><input class="form-control" value="15,4" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P5</label><input class="form-control" value="15,4" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P6</label><input class="form-control" value="15,4" style="height:28px;font-size:12px"></div>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <!-- PUNTO DE SUMINISTRO 2 -->
+            <div class="section-header" style="color:#e65100">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="#e65100"><path d="M10 0C6.7 0 4 2.7 4 6c0 4.5 6 14 6 14s6-9.5 6-14c0-3.3-2.7-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg>
+              PS 2 – ES0021000987654321CD &nbsp;<span class="sp-type luz">Luz</span>
+              <span style="font-size:11px;color:#706e6b;font-weight:400;margin-left:8px">C/ Gran Vía 45, Local, 28013 Madrid</span>
+            </div>
+            <div class="form-grid-3" style="margin-bottom:12px">
+              <div class="form-group">
+                <label class="form-label">Tarifa de Acceso *</label>
+                <select class="form-control">
+                  <option selected>3.0TD</option>
+                  <option>6.1TD</option>
+                  <option>2.0TD</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Uso del Punto</label>
+                <select class="form-control">
+                  <option selected>Comercial</option>
+                  <option>Industrial</option>
+                  <option>Residencial</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Referencia Catastral</label>
+                <input class="form-control" type="text" value="0872101VK4807A0001OU">
+              </div>
+            </div>
+            <div style="margin-bottom:16px">
+              <div style="font-size:12px;color:#706e6b;font-weight:600;margin-bottom:6px">Potencias Contratadas (kW)</div>
+              <div class="potencia-grid">
+                <div class="potencia-cell"><label class="potencia-label">P1</label><input class="form-control" value="10,0" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P2</label><input class="form-control" value="10,0" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P3</label><input class="form-control" value="10,0" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P4</label><input class="form-control" placeholder="—" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P5</label><input class="form-control" placeholder="—" style="height:28px;font-size:12px"></div>
+                <div class="potencia-cell"><label class="potencia-label">P6</label><input class="form-control" placeholder="—" style="height:28px;font-size:12px"></div>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <!-- PUNTO DE SUMINISTRO 3 – GAS -->
+            <div class="section-header" style="color:#2e7d32">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="#2e7d32"><path d="M10 0C6.7 0 4 2.7 4 6c0 4.5 6 14 6 14s6-9.5 6-14c0-3.3-2.7-6-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg>
+              PS 3 – ES0631000111222333EF &nbsp;<span class="sp-type gas">Gas</span>
+              <span style="font-size:11px;color:#706e6b;font-weight:400;margin-left:8px">C/ Gran Vía 45, 2ºA, 28013 Madrid</span>
+            </div>
+            <div class="form-grid-3" style="margin-bottom:12px">
+              <div class="form-group">
+                <label class="form-label">Tarifa de Acceso *</label>
+                <select class="form-control">
+                  <option selected>RL.4</option>
+                  <option>RL.3</option>
+                  <option>RL.2</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Caudal Diario (kWh/día)</label>
+                <input class="form-control" type="number" value="250">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Uso del Punto</label>
+                <select class="form-control">
+                  <option selected>Calefacción</option>
+                  <option>Agua caliente sanitaria</option>
+                  <option>Industrial</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- NAV BUTTONS -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:2px solid #f3f2f2">
+              <button class="btn btn-neutral" onclick="goToFlowStep(2)">
+                <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d="M14 5L9 10l5 5-1.4 1.4L6 10l6.6-6.4z"/></svg>
+                Anterior
+              </button>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-neutral" onclick="saveDraft()">Guardar Borrador</button>
+                <button class="btn btn-brand" onclick="goToFlowStep(4)">
+                  Siguiente
+                  <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d="M6 5l5 5-5 5 1.4 1.4L14 10 7.4 3.6z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ STEP 5 ══════════ -->
+      <div id="flowStep4" class="step-content">
+        <div class="flow-card">
+          <div class="flow-card-header">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="#706e6b"><path d="M17 3H3a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM3 15V7l7 5 7-5v8H3z"/></svg>
+            <span class="flow-card-title">Comunicación con Distribuidora</span>
+            <span class="flow-card-badge badge-draft" style="margin-left:auto">Pendiente</span>
+          </div>
+          <div class="flow-card-body">
+            <div style="background:#fff8ed;border:1px solid #f5ca50;border-radius:6px;padding:12px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="#a07000" style="flex-shrink:0;margin-top:1px"><path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9V5h2v6z"/></svg>
+              <div style="font-size:12px;color:#a07000">Complete el paso anterior (Información Adicional) antes de lanzar la solicitud ATR a la distribuidora.</div>
+            </div>
+
+            <div class="section-header">Solicitudes ATR a enviar</div>
+
+            <!-- SWITCHING 1 -->
+            <div class="switching-row">
+              <div style="flex:1">
+                <div style="font-size:11px;font-weight:700;font-family:monospace">ES0021000123456789AB</div>
+                <div style="font-size:11px;color:#706e6b">UFD Distribución · Tipo: A1 – Alta por cambio de comercializador</div>
+              </div>
+              <div><span class="switching-status status-pending">Pendiente de envío</span></div>
+              <div style="font-size:11px;color:#706e6b">Sin Ref. ATR</div>
+            </div>
+
+            <!-- SWITCHING 2 -->
+            <div class="switching-row">
+              <div style="flex:1">
+                <div style="font-size:11px;font-weight:700;font-family:monospace">ES0021000987654321CD</div>
+                <div style="font-size:11px;color:#706e6b">UFD Distribución · Tipo: A1 – Alta por cambio de comercializador</div>
+              </div>
+              <div><span class="switching-status status-pending">Pendiente de envío</span></div>
+              <div style="font-size:11px;color:#706e6b">Sin Ref. ATR</div>
+            </div>
+
+            <!-- SWITCHING 3 GAS -->
+            <div class="switching-row">
+              <div style="flex:1">
+                <div style="font-size:11px;font-weight:700;font-family:monospace">ES0631000111222333EF</div>
+                <div style="font-size:11px;color:#706e6b">Nedgia · Tipo: C1 – Alta en nueva distribuidora (Gas)</div>
+              </div>
+              <div><span class="switching-status status-pending">Pendiente de envío</span></div>
+              <div style="font-size:11px;color:#706e6b">Sin Ref. ATR</div>
+            </div>
+
+            <div style="margin-top:16px">
+              <div style="font-size:12px;color:#706e6b;margin-bottom:8px">Estados posibles del Switching:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <span class="switching-status status-pending">Pendiente</span>
+                <span class="switching-status status-pending">Pendiente de envío</span>
+                <span class="switching-status status-pending">Pendiente de procesar</span>
+                <span class="switching-status status-pending">Pendiente de fecha futura</span>
+                <span class="switching-status status-active">Cierre</span>
+                <span class="switching-status status-cancelled">Cierre por rechazo</span>
+                <span class="switching-status status-closed">Anulada</span>
+                <span class="switching-status status-closed">Anulada por desistimiento</span>
+                <span class="switching-status status-cancelled">Cancelada</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:2px solid #f3f2f2">
+              <button class="btn btn-neutral" onclick="goToFlowStep(3)">
+                <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d="M14 5L9 10l5 5-1.4 1.4L6 10l6.6-6.4z"/></svg>
+                Anterior
+              </button>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-destructive" disabled style="opacity:.5;cursor:not-allowed">
+                  <svg width="12" height="12" viewBox="0 0 20 20" fill="white"><path d="M17 3H3a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM3 15V7l7 5 7-5v8H3z"/></svg>
+                  Enviar a Distribuidora
+                </button>
+                <button class="btn btn-brand" onclick="goToFlowStep(5)">
+                  Siguiente
+                  <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d="M6 5l5 5-5 5 1.4 1.4L14 10 7.4 3.6z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ STEP 6 ══════════ -->
+      <div id="flowStep5" class="step-content">
+        <div class="flow-card">
+          <div class="flow-card-header">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="#706e6b"><path d="M3 3h14v14H3z"/></svg>
+            <span class="flow-card-title">Generación de Orders / Oportunidades</span>
+            <span class="flow-card-badge badge-draft" style="margin-left:auto">Pendiente</span>
+          </div>
+          <div class="flow-card-body">
+            <div style="background:#f0f6ff;border:1px solid #b0d0f0;border-radius:6px;padding:12px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="#0176d3" style="flex-shrink:0;margin-top:1px"><path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-2h2v2zm0-4H9V5h2v6z"/></svg>
+              <div style="font-size:12px;color:#0166b8">Los orders se generarán automáticamente una vez confirmado el proceso ATR. Cada punto de suministro generará un Order independiente.</div>
+            </div>
+
+            <div class="section-header">Orders por Punto de Suministro</div>
+
+            <table class="data-table" style="margin-bottom:16px">
+              <thead>
+                <tr>
+                  <th>CUPS</th>
+                  <th>Tipo</th>
+                  <th>Distribuidora</th>
+                  <th>Estado Order</th>
+                  <th>Referencia Order</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span style="font-family:monospace;font-size:11px;font-weight:700">ES0021000123456789AB</span></td>
+                  <td><span class="sp-type luz">Luz</span></td>
+                  <td>UFD Distribución</td>
+                  <td><span class="switching-status status-pending">Pendiente documentación</span></td>
+                  <td style="color:#706e6b;font-size:11px">—</td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:monospace;font-size:11px;font-weight:700">ES0021000987654321CD</span></td>
+                  <td><span class="sp-type luz">Luz</span></td>
+                  <td>UFD Distribución</td>
+                  <td><span class="switching-status status-pending">Pendiente documentación</span></td>
+                  <td style="color:#706e6b;font-size:11px">—</td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:monospace;font-size:11px;font-weight:700">ES0631000111222333EF</span></td>
+                  <td><span class="sp-type gas">Gas</span></td>
+                  <td>Nedgia</td>
+                  <td><span class="switching-status status-pending">Pendiente documentación</span></td>
+                  <td style="color:#706e6b;font-size:11px">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="margin-bottom:8px;font-size:12px;color:#706e6b">Estados posibles de Orders:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+              <span class="switching-status status-pending">Pendiente documentación</span>
+              <span class="switching-status status-active">Documentación validada</span>
+              <span class="switching-status status-pending">Pendiente distribuidora</span>
+              <span class="switching-status status-active">Cerrada</span>
+              <span class="switching-status status-cancelled">Cancelada</span>
+              <span class="switching-status status-cancelled">Rechazo definitivo distribuidora</span>
+            </div>
+
+            <div style="border-top:2px solid #f3f2f2;padding-top:16px">
+              <div class="section-header">Oportunidad asociada</div>
+              <div style="background:#f3f2f2;border-radius:6px;padding:12px;font-size:12px;color:#706e6b;text-align:center">
+                No hay oportunidad generada. Se creará automáticamente al cerrar el primer Order.
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:2px solid #f3f2f2">
+              <button class="btn btn-neutral" onclick="goToFlowStep(4)">
+                <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d="M14 5L9 10l5 5-1.4 1.4L6 10l6.6-6.4z"/></svg>
+                Anterior
+              </button>
+              <button class="btn btn-brand" disabled style="opacity:.5;cursor:not-allowed">Finalizar Proceso</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /flow-container -->
+
+    <!-- DETAILS TAB -->
+    <div id="detailsTab" class="flow-container" style="display:none">
+      <div class="completed-step">
+        <div class="completed-step-header"><div class="step-title">Detalles del Registro</div></div>
+        <div class="field-row"><span class="field-label">Número de Caso</span><span class="field-value">00000217</span><button class="field-edit">✏️</button></div>
+        <div class="field-row"><span class="field-label">Tipo de Contrato</span><span class="field-value">Alta Nueva</span><button class="field-edit">✏️</button></div>
+        <div class="field-row"><span class="field-label">Comercializador</span><span class="field-value link-blue">Endesa Energía S.A.U.</span><button class="field-edit">✏️</button></div>
+        <div class="field-row"><span class="field-label">Estado</span><span class="status-badge badge-pending">En Proceso</span><button class="field-edit">✏️</button></div>
+        <div class="field-row"><span class="field-label">Cuenta</span><span class="field-value link-blue">Endesa S.A.</span><button class="field-edit">✏️</button></div>
+        <div class="field-row"><span class="field-label">Agente Asignado</span><span class="field-value link-blue">Carlos Méndez</span><button class="field-edit">✏️</button></div>
+        <div class="field-row"><span class="field-label">Fecha Creación</span><span class="field-value">08/05/2026 09:14</span></div>
+        <div class="field-row"><span class="field-label">Creado por</span><span class="field-value link-blue">María Rodríguez</span></div>
+        <div class="field-row"><span class="field-label">Última Modificación</span><span class="field-value">13/05/2026 11:35</span></div>
+      </div>
+    </div>
+
+    <!-- RELATED TAB -->
+    <div id="relatedTab" class="flow-container" style="display:none">
+      <div class="completed-step">
+        <div class="completed-step-header"><div class="step-title">Registros Relacionados</div></div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px">Contratos AC (1)</div>
+        <table class="data-table" style="margin-bottom:16px">
+          <thead><tr><th>Número</th><th>Estado</th><th>Fecha Inicio</th><th>Fecha Fin</th></tr></thead>
+          <tbody>
+            <tr><td><a class="link-blue">AC-2026-00217</a></td><td><span class="status-badge badge-draft">Borrador</span></td><td>01/06/2026</td><td>31/05/2027</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px">Contratos PS (3)</div>
+        <table class="data-table" style="margin-bottom:16px">
+          <thead><tr><th>CUPS</th><th>Estado</th><th>Tarifa</th></tr></thead>
+          <tbody>
+            <tr><td><a class="link-blue" style="font-family:monospace;font-size:11px">ES0021000123456789AB</a></td><td><span class="status-badge badge-draft">Borrador</span></td><td>6.1TD</td></tr>
+            <tr><td><a class="link-blue" style="font-family:monospace;font-size:11px">ES0021000987654321CD</a></td><td><span class="status-badge badge-draft">Borrador</span></td><td>3.0TD</td></tr>
+            <tr><td><a class="link-blue" style="font-family:monospace;font-size:11px">ES0631000111222333EF</a></td><td><span class="status-badge badge-draft">Borrador</span></td><td>RL.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /left-panel -->
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel">
+    <div class="right-panel-tabs panel-tabs">
+      <span class="panel-tab active" onclick="switchRightTab(this,'activityPanel')">Actividad</span>
+      <span class="panel-tab" onclick="switchRightTab(this,'chatterPanel')">Chatter</span>
+      <span class="panel-tab" onclick="switchRightTab(this,'suministrosPanel')">Puntos Suministro</span>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div id="activityPanel" class="activity-panel">
+      <div style="margin-bottom:12px">
+        <textarea class="chatter-input" placeholder="Escribe una actualización o @ para mencionar..."></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">
+          <button class="btn btn-neutral" style="height:26px;font-size:11px">Tarea</button>
+          <button class="btn btn-neutral" style="height:26px;font-size:11px">Evento</button>
+          <button class="btn btn-neutral" style="height:26px;font-size:11px">Email</button>
+          <button class="btn btn-brand" style="height:26px;font-size:11px">Publicar</button>
+        </div>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:#706e6b;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Próximas actividades</div>
+      <div class="activity-item">
+        <div class="activity-header">
+          <div style="width:8px;height:8px;border-radius:50%;background:#0176d3;flex-shrink:0"></div>
+          <span class="activity-name">Llamada – Confirmar datos bancarios</span>
+          <span class="activity-time">Hoy, 16:00</span>
+        </div>
+        <div class="activity-text">Carlos Méndez · Asignado a: María Rodríguez</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-header">
+          <div style="width:8px;height:8px;border-radius:50%;background:#ff5e35;flex-shrink:0"></div>
+          <span class="activity-name">Tarea – Enviar documentación SEPA</span>
+          <span class="activity-time">15/05/2026</span>
+        </div>
+        <div class="activity-text">Pendiente · Alta prioridad</div>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:#706e6b;margin:12px 0 8px;text-transform:uppercase;letter-spacing:.5px">Actividad pasada</div>
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-avatar">CM</div>
+          <span class="activity-name">Carlos Méndez</span>
+          <span class="activity-time">08/05/2026 09:14</span>
+        </div>
+        <div class="activity-text">Caso creado. Se han seleccionado 3 puntos de suministro para el proceso de alta nueva con Endesa Energía S.A.U.</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-avatar">MR</div>
+          <span class="activity-name">María Rodríguez</span>
+          <span class="activity-time">10/05/2026 14:22</span>
+        </div>
+        <div class="activity-text">Se ha actualizado la tipificación del caso. Canal de entrada cambiado a "Agente comercial presencial".</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-avatar">SF</div>
+          <span class="activity-name">Sistema</span>
+          <span class="activity-time">13/05/2026 09:00</span>
+        </div>
+        <div class="activity-text">Recordatorio automático: Falta completar el paso "Información Adicional" para continuar el proceso de contratación.</div>
+      </div>
+
+      <div style="text-align:center;margin-top:12px">
+        <button class="btn btn-destructive" style="width:100%;height:36px;font-size:12px">
+          <svg width="12" height="12" viewBox="0 0 20 20" fill="white"><path d="M3 3h14v14H3z"/></svg>
+          Lista de Contratos
+        </button>
+      </div>
+    </div>
+
+    <!-- CHATTER -->
+    <div id="chatterPanel" class="activity-panel" style="display:none">
+      <textarea class="chatter-input" placeholder="¿Qué está pasando?" style="margin-bottom:8px"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-neutral" style="height:26px;font-size:11px">📎 Adjuntar</button>
+          <button class="btn btn-neutral" style="height:26px;font-size:11px">@ Mencionar</button>
+        </div>
+        <button class="btn btn-brand" style="height:26px;font-size:11px">Publicar</button>
+      </div>
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-avatar">CM</div>
+          <span class="activity-name">Carlos Méndez</span>
+          <span class="activity-time">hace 2 días</span>
+        </div>
+        <div class="activity-text">@María Rodríguez ¿Tienes ya el IBAN del cliente? Necesitamos completar el paso 4 antes de fin de semana para que el ATR llegue a tiempo.</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-avatar">MR</div>
+          <span class="activity-name">María Rodríguez</span>
+          <span class="activity-time">hace 1 día</span>
+        </div>
+        <div class="activity-text">Sí, ya lo tengo. Es CaixaBank. Lo introduzco hoy y pasamos al siguiente paso.</div>
+      </div>
+    </div>
+
+    <!-- SUPPLY POINTS PANEL -->
+    <div id="suministrosPanel" class="activity-panel" style="display:none">
+      <div style="font-size:13px;font-weight:700;color:#181818;margin-bottom:10px">3 Puntos de Suministro</div>
+
+      <div class="sp-card">
+        <div class="sp-card-header">
+          <span class="sp-cups">ES0021000123456789AB</span>
+          <span class="sp-type luz">Luz</span>
+        </div>
+        <div style="font-size:11px;color:#706e6b;margin-bottom:8px">C/ Gran Vía 45, 2ºA, 28013 Madrid</div>
+        <div class="sp-fields">
+          <div><div class="sp-field-label">Asset</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pendiente activación</span></div></div>
+          <div><div class="sp-field-label">Contrato PS</div><div class="sp-field-value"><span class="status-badge badge-draft" style="font-size:10px">Borrador</span></div></div>
+          <div><div class="sp-field-label">Distribuidora</div><div class="sp-field-value">UFD Distribución</div></div>
+          <div><div class="sp-field-label">Tarifa</div><div class="sp-field-value">6.1TD</div></div>
+          <div><div class="sp-field-label">Switching</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pte. envío</span></div></div>
+          <div><div class="sp-field-label">Order</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pte. documentación</span></div></div>
+        </div>
+      </div>
+
+      <div class="sp-card">
+        <div class="sp-card-header">
+          <span class="sp-cups">ES0021000987654321CD</span>
+          <span class="sp-type luz">Luz</span>
+        </div>
+        <div style="font-size:11px;color:#706e6b;margin-bottom:8px">C/ Gran Vía 45, Local, 28013 Madrid</div>
+        <div class="sp-fields">
+          <div><div class="sp-field-label">Asset</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pendiente activación</span></div></div>
+          <div><div class="sp-field-label">Contrato PS</div><div class="sp-field-value"><span class="status-badge badge-draft" style="font-size:10px">Borrador</span></div></div>
+          <div><div class="sp-field-label">Distribuidora</div><div class="sp-field-value">UFD Distribución</div></div>
+          <div><div class="sp-field-label">Tarifa</div><div class="sp-field-value">3.0TD</div></div>
+          <div><div class="sp-field-label">Switching</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pte. envío</span></div></div>
+          <div><div class="sp-field-label">Order</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pte. documentación</span></div></div>
+        </div>
+      </div>
+
+      <div class="sp-card">
+        <div class="sp-card-header">
+          <span class="sp-cups">ES0631000111222333EF</span>
+          <span class="sp-type gas">Gas</span>
+        </div>
+        <div style="font-size:11px;color:#706e6b;margin-bottom:8px">C/ Gran Vía 45, 2ºA, 28013 Madrid</div>
+        <div class="sp-fields">
+          <div><div class="sp-field-label">Asset</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pendiente activación</span></div></div>
+          <div><div class="sp-field-label">Contrato PS</div><div class="sp-field-value"><span class="status-badge badge-draft" style="font-size:10px">Borrador</span></div></div>
+          <div><div class="sp-field-label">Distribuidora</div><div class="sp-field-value">Nedgia</div></div>
+          <div><div class="sp-field-label">Tarifa</div><div class="sp-field-value">RL.4</div></div>
+          <div><div class="sp-field-label">Switching</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pte. envío</span></div></div>
+          <div><div class="sp-field-label">Order</div><div class="sp-field-value"><span class="status-badge badge-pending" style="font-size:10px">Pte. documentación</span></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div style="font-size:11px;font-weight:700;color:#706e6b;margin-bottom:6px;text-transform:uppercase">Estados de objetos</div>
+        <div style="font-size:10px;color:#706e6b;margin-bottom:4px;font-weight:600">Asset:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
+          <span class="status-badge badge-pending" style="font-size:10px">Pendiente activación</span>
+          <span class="status-badge badge-active" style="font-size:10px">Activo</span>
+          <span class="status-badge badge-draft" style="font-size:10px">Inactivo</span>
+        </div>
+        <div style="font-size:10px;color:#706e6b;margin-bottom:4px;font-weight:600">Contrato AC:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
+          <span class="status-badge badge-draft" style="font-size:10px">Borrador/pendiente</span>
+          <span class="status-badge badge-active" style="font-size:10px">Activo</span>
+          <span class="status-badge" style="font-size:10px;background:#fef0f0;color:#ba0517;border:1px solid #f5a3a3">Cancelado</span>
+        </div>
+        <div style="font-size:10px;color:#706e6b;margin-bottom:4px;font-weight:600">Contrato PS:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          <span class="status-badge badge-draft" style="font-size:10px">Borrador/pendiente</span>
+          <span class="status-badge badge-active" style="font-size:10px">Activo</span>
+          <span class="status-badge badge-draft" style="font-size:10px">Baja</span>
+          <span class="status-badge" style="font-size:10px;background:#fef0f0;color:#ba0517;border:1px solid #f5a3a3">Cancelado</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /right-panel -->
+</div><!-- /main-content -->
+
+<!-- ═══════════════════════════════════════════════ UTILITY BAR ═══ -->
+<div class="utility-bar">
+  <div class="utility-item active">
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h12v2H4zm0 4h12v2H4zm0 4h8v2H4z"/></svg>
+    Lista de tareas
+  </div>
+  <div class="utility-item">
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0zm1 15H9v-5H7l3-6 3 6h-2v5z"/></svg>
+    Historial
+  </div>
+  <div style="margin-left:auto;font-size:11px;color:#706e6b;padding-right:12px">
+    Proceso Contratación CRM · Salesforce Lightning
+  </div>
+</div>
+
+<script>
+var currentFlowStep = 3;
+var stageStates = ['completed','completed','completed','active','pending','pending'];
+
+function goToFlowStep(step) {
+  // Hide all step contents
+  for (var i = 0; i < 6; i++) {
+    document.getElementById('flowStep' + i).classList.remove('active');
+  }
+  // Show target step
+  document.getElementById('flowStep' + step).classList.add('active');
+  currentFlowStep = step;
+
+  // Update flow step indicators
+  for (var i = 0; i < 6; i++) {
+    var fi = document.getElementById('fi' + i);
+    var circle = fi.querySelector('.flow-step-circle');
+    fi.classList.remove('completed', 'active');
+    circle.classList.remove('completed', 'active', 'pending');
+
+    if (stageStates[i] === 'completed' && i !== step) {
+      fi.classList.add('completed');
+      circle.classList.add('completed');
+      circle.textContent = '✓';
+    } else if (i === step) {
+      fi.classList.add('active');
+      circle.classList.add('active');
+      circle.textContent = (i + 1);
+    } else {
+      circle.classList.add('pending');
+      circle.textContent = (i + 1);
+    }
+  }
+
+  // Update path steps
+  for (var i = 0; i < 6; i++) {
+    var ps = document.getElementById('ps' + i);
+    ps.classList.remove('completed', 'active', 'pending');
+    var numEl = ps.querySelector('.path-step-num');
+
+    if (stageStates[i] === 'completed' && i !== step) {
+      ps.classList.add('completed');
+      numEl.textContent = '✓';
+    } else if (i === step) {
+      ps.classList.add('active');
+      numEl.textContent = (i + 1);
+    } else {
+      ps.classList.add('pending');
+      numEl.textContent = (i + 1);
+    }
+  }
+
+  // Update path actions label
+  var labels = ['Datos del Contrato','Selección de Puntos de Suministro','Tipificación del Caso','Información Adicional','Comunicación con Distribuidora','Generación de Orders / Oportunidades'];
+  document.querySelector('.path-actions span strong').textContent = labels[step];
+}
+
+function selectStage(idx) {
+  goToFlowStep(idx);
+}
+
+function switchPanelTab(el, panelId) {
+  // Deactivate all tabs
+  var tabs = el.parentElement.querySelectorAll('.panel-tab');
+  tabs.forEach(function(t) { t.classList.remove('active'); });
+  el.classList.add('active');
+
+  // Hide all panels
+  var panels = ['flowTab', 'detailsTab', 'relatedTab'];
+  panels.forEach(function(p) {
+    var el = document.getElementById(p);
+    if (el) el.style.display = 'none';
+  });
+
+  var target = document.getElementById(panelId);
+  if (target) target.style.display = 'flex';
+  if (panelId === 'flowTab') { if (target) target.style.display = 'block'; }
+  else { if (target) target.style.display = 'block'; }
+}
+
+function switchRightTab(el, panelId) {
+  var tabs = el.parentElement.querySelectorAll('.panel-tab');
+  tabs.forEach(function(t) { t.classList.remove('active'); });
+  el.classList.add('active');
+
+  var panels = ['activityPanel','chatterPanel','suministrosPanel'];
+  panels.forEach(function(p) {
+    var el = document.getElementById(p);
+    if (el) el.style.display = 'none';
+  });
+
+  var target = document.getElementById(panelId);
+  if (target) target.style.display = 'block';
+}
+
+function markComplete() {
+  var cur = currentFlowStep;
+  if (stageStates[cur] !== 'completed') {
+    stageStates[cur] = 'completed';
+  }
+  if (cur < 5) {
+    goToFlowStep(cur + 1);
+  }
+  alert('Estado marcado como Completo. Avanzando al siguiente paso.');
+}
+
+function saveDraft() {
+  var btn = event.target;
+  var orig = btn.textContent;
+  btn.textContent = 'Guardado ✓';
+  btn.style.color = '#2e844a';
+  setTimeout(function() {
+    btn.textContent = orig;
+    btn.style.color = '';
+  }, 2000);
+}
+
+// Init: make sure step 4 (index 3) is shown
+document.addEventListener('DOMContentLoaded', function() {
+  goToFlowStep(3);
+});
+</script>
+</body>
+</html>
